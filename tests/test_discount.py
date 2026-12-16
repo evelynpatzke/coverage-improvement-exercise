@@ -49,3 +49,34 @@ class TestCalculateDiscountBasic:
 # - Each test should focus on one scenario
 #
 # =============================================================================
+
+
+class TestCalculateDiscountAdvanced:
+    """Added Tests for exercise"""
+    def test_negative_amount(self):
+        with pytest.raises(ValueError):
+            calculate_discount(amount=-1, is_member=False, coupon_code=None)
+    
+    def test_coupon_save10(self):
+        result = calculate_discount(amount=10, is_member=False, coupon_code="SAVE10")
+        assert result == 1 # 10 * 0.10
+
+    def test_coupon_vip(self):
+        result = calculate_discount(amount=10, is_member=False, coupon_code="VIP")
+        assert result == 1.5 # 10 * 0.15
+
+    def test_coupon_vip_and_member(self):
+        result = calculate_discount(amount=10, is_member=True, coupon_code="VIP")
+        assert result == 4 # 10 * (0.10 + 0.30)
+
+    def test_coupon_loyalty_for_member(self):
+        result = calculate_discount(amount=10, is_member=True, coupon_code="LOYALTY")
+        assert result == 3.5 # 10 * (0.10 + 0.25)
+
+    def test_coupon_loyalty_for_non_member(self):
+        result = calculate_discount(amount=10, is_member=False, coupon_code="LOYALTY")
+        assert result == 0
+
+    def test_undefined_coupon(self):
+        result = calculate_discount(amount=10, is_member=False, coupon_code="Banana")
+        assert result == 0
