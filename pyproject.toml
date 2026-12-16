@@ -1,0 +1,22 @@
+[project]
+name = "coverage-improvement-exercise"
+version = "0.1.0"
+description = "Übung Code Coverage: C0 und C1 messen und auf 85 % bringen"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[build-system]
+requires = ["uv_build>=0.13.4,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Jeder Lauf mit --cov zeigt den Bericht im Terminal und schreibt ihn zusätzlich nach htmlcov/index.html.
+addopts = "--cov-report=term-missing --cov-report=html"

@@ -1,0 +1,7 @@
+.coverage
+.coverage.*
+htmlcov/
+*.py,cover
+.pytest_cache/
+__pycache__/
+.venv/
