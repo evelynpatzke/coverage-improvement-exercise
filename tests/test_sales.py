@@ -68,3 +68,98 @@ class TestAnalyzeSalesDataBasic:
 # - Test both True AND False outcomes of each if-statement
 #
 # =============================================================================
+
+class TestAnalyzeSalesDataAdvanced:
+    def test_sale_is_none(self):
+        with pytest.raises(ValueError):
+            analyze_sales_data(sales=None)
+
+    def test_products_not_in_sale(self):
+        sales = [{
+            "products" : [],
+            "customer_type": "regular",
+            "region": "US"}
+            ]
+        result = analyze_sales_data(sales)
+        assert "Sale record missing products" in result["alerts"]
+
+    def test_customer_type_wholesale(self):
+        sales = [
+            {
+                "products": [
+                    {"name": "Widget", "price": 25.0, "quantity": 4, "category": "electronics"}
+                ],
+                "customer_type": "wholesale",
+                "region": "US",
+            }
+        ]
+        # revenue = price * quantity * multiplier
+        result = analyze_sales_data(sales)
+        assert result["total_revenue"] == pytest.approx(85.0)
+
+    def test_customer_type_premium(self):
+        sales = [
+            {
+                "products": [
+                    {"name": "Widget", "price": 25.0, "quantity": 4, "category": "electronics"}
+                ],
+                "customer_type": "premium",
+                "region": "US",
+            }
+        ]
+        # revenue = price * quantity * multiplier
+        result = analyze_sales_data(sales)
+        assert result["total_revenue"] == pytest.approx(95.0)
+
+    def test_price_not_in_product(self):
+        sales = [
+            {
+                "products": [
+                    {"name": "Widget", "quantity": 4, "category": "electronics"}
+                ],
+                "customer_type": "regular",
+                "region": "US",
+            }
+        ]
+        # revenue = price * quantity * multiplier
+        result = analyze_sales_data(sales)
+        assert "Invalid product in US sale" in result["alerts"]
+
+    def test_quantity_lesser_than_min_quantity(self):
+        sales = [
+            {
+                "products": [
+                    {"name": "Widget", "price": 25.0, "quantity": 4, "category": "electronics"}
+                ],
+                "customer_type": "regular",
+                "region": "US",
+            }
+        ]
+        result = analyze_sales_data(sales, min_quantity=5)
+        assert result["total_revenue"] == 0
+
+    def test_category_filter_is_not_none(self):
+        sales = [
+            {
+                "products": [
+                    {"name": "Widget", "price": 25.0, "quantity": 4, "category": "electronics"}
+                ],
+                "customer_type": "regular",
+                "region": "US",
+            }
+        ]
+        result = analyze_sales_data(sales, category_filter="fruit")
+        assert result["total_revenue"] == 0
+
+    def test_category_filter_is_not_none_and_equals_category(self):
+        sales = [
+            {
+                "products": [
+                    {"name": "Widget", "price": 25.0, "quantity": 4, "category": "electronics"}
+                ],
+                "customer_type": "regular",
+                "region": "US",
+            }
+        ]
+        result = analyze_sales_data(sales, category_filter="electronics")
+        assert result["total_revenue"] == 100
